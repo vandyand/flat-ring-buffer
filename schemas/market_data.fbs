@@ -1,0 +1,49 @@
+// FlatBuffers schema for market data messages
+// Used for zero-copy serialization in shared memory ring buffer
+
+namespace market_data;
+
+enum MessageType : byte {
+    TICKER = 0,
+    DEPTH = 1
+}
+
+table PriceLevel {
+    price: double;
+    liquidity: int64;
+}
+
+table Ticker {
+    symbol: string;
+    time: string;          // ISO 8601 timestamp
+    bid: double;
+    ask: double;
+    last: double;          // mid price
+    open: double;
+    high: double;
+    low: double;
+    bid_liquidity: int64;
+    ask_liquidity: int64;
+    tradeable: bool = true;
+}
+
+table DepthUpdate {
+    symbol: string;
+    time: string;
+    bids: [PriceLevel];
+    asks: [PriceLevel];
+}
+
+union MessagePayload {
+    Ticker,
+    DepthUpdate
+}
+
+table MarketMessage {
+    type: MessageType;
+    data: MessagePayload;
+    sequence: uint64;      // monotonic sequence number
+    timestamp_ns: int64;   // nanosecond publish timestamp
+}
+
+root_type MarketMessage;
